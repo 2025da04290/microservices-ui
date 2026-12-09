@@ -27,8 +27,10 @@ export class SessionService {
     return this.state()?.token ?? null;
   }
 
-  start(token: string, username: string, expiresInMs: number): void {
-    const stored: Stored = { token, username, expiresAt: Date.now() + expiresInMs };
+  /** `expiresInSeconds` is what auth-service returns (3600 = one hour). */
+  start(token: string, username: string, expiresInSeconds: number): void {
+    const ttlMs = this.lifetimeMs(token, expiresInSeconds);
+    const stored: Stored = { token, username, expiresAt: Date.now() + ttlMs };
     this.state.set(stored);
     try {
       sessionStorage.setItem(KEY, JSON.stringify(stored));
@@ -50,6 +52,23 @@ export class SessionService {
     }
     this.clear();
     void this.router.navigate(['/login'], { queryParams: { expired: 1 } });
+  }
+
+  /** Seconds from the API first; otherwise the JWT's own exp claim; otherwise one hour. */
+  private lifetimeMs(token: string, expiresInSeconds: number): number {
+    if (Number.isFinite(expiresInSeconds) && expiresInSeconds > 0) {
+      return expiresInSeconds * 1000;
+    }
+    try {
+      const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const exp = (JSON.parse(atob(payload)) as { exp?: number }).exp;
+      if (typeof exp === 'number') {
+        return Math.max(0, exp * 1000 - Date.now());
+      }
+    } catch {
+      /* not a readable JWT */
+    }
+    return 60 * 60 * 1000;
   }
 
   private clear(): void {

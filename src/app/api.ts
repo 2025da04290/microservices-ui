@@ -15,7 +15,7 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export interface AuthResponse {
   accessToken: string;
   tokenType: string;
-  expiresIn: number; // milliseconds
+  expiresIn: number; // seconds (auth-service sends 3600 for one hour)
   username: string;
 }
 
