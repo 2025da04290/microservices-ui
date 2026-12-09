@@ -36,6 +36,7 @@ import { SessionService } from './session';
     <main class="page">
       <router-outlet />
     </main>
+    <footer class="foot">UI build {{ build }}</footer>
   `,
   styles: `
     .bar {
@@ -116,6 +117,13 @@ import { SessionService } from './session';
     .health.down .dot {
       background: #f04438;
     }
+    .foot {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1.25rem 2rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
     .page {
       max-width: 1080px;
       margin: 0 auto;
@@ -130,6 +138,8 @@ import { SessionService } from './session';
 })
 export class App implements OnInit {
   protected readonly session = inject(SessionService);
+  /** Shown in the footer so you can tell which UI version the browser is running. */
+  protected readonly build = '2026-12-09 b';
   private readonly api = inject(Api);
   private readonly destroyRef = inject(DestroyRef);
 

@@ -45,13 +45,13 @@ export class SessionService {
     void this.router.navigate(['/login']);
   }
 
-  /** Called when the token is rejected or runs out. */
-  expire(): void {
+  /** 'timeout' = our own timer ran out; 'rejected' = the gateway answered 401. */
+  expire(reason: 'timeout' | 'rejected' = 'timeout'): void {
     if (!this.isLoggedIn()) {
       return;
     }
     this.clear();
-    void this.router.navigate(['/login'], { queryParams: { expired: 1 } });
+    void this.router.navigate(['/login'], { queryParams: { expired: reason } });
   }
 
   /** Seconds from the API first; otherwise the JWT's own exp claim; otherwise one hour. */
@@ -89,7 +89,7 @@ export class SessionService {
     }
     // setTimeout caps at ~24.8 days; tokens here last an hour.
     const wait = Math.max(0, Math.min(current.expiresAt - Date.now(), 2_000_000_000));
-    this.timer = setTimeout(() => this.expire(), wait);
+    this.timer = setTimeout(() => this.expire('timeout'), wait);
   }
 
   private restore(): Stored | null {

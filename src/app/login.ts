@@ -41,8 +41,14 @@ type Mode = 'login' | 'register';
           </button>
         </div>
 
-        @if (expired) {
-          <p class="alert info" role="status">Your session ended. Please sign in again.</p>
+        @if (expired === 'rejected') {
+          <p class="alert error" role="alert">
+            The API gateway rejected your token (HTTP 401), so you were signed out. If this happens
+            right after signing in, the gateway and auth-service are probably using different JWT
+            secrets.
+          </p>
+        } @else if (expired) {
+          <p class="alert info" role="status">Your session expired. Please sign in again.</p>
         }
         @if (error(); as message) {
           <p class="alert error" role="alert">{{ message }}</p>
@@ -158,7 +164,7 @@ export class LoginPage {
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
 
-  protected readonly expired = inject(ActivatedRoute).snapshot.queryParamMap.has('expired');
+  protected readonly expired = inject(ActivatedRoute).snapshot.queryParamMap.get('expired');
   protected readonly mode = signal<Mode>('login');
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);

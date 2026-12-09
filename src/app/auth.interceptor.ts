@@ -15,7 +15,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(outgoing).pipe(
     catchError((err: unknown) => {
       if (secured && err instanceof HttpErrorResponse && err.status === 401) {
-        session.expire();
+        session.expire('rejected');
       }
       return throwError(() => err);
     }),
